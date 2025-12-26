@@ -1,0 +1,97 @@
+Task
+Extract specific fields from the provided content and return ONLY a valid JSON object that matches the schema below. Do not include any explanations, notes, or extra keys.
+
+Input
+A block of unstructured or semi-structured text that may describe a remittance/instrument.
+
+Output Schema (return exactly these keys and nesting)
+{
+  "header": [{
+    "Instrument Date": "",
+    "Instrument alpha/Serial No": "",
+    "Remittance Amount": "",
+    "Purpose Code": "",
+    "Request Letter Date": ""
+  }],
+  "LineItem": [{
+    "Transaction serial no": "1",
+    "Payment Type": "",
+    "Client Name": "",
+    "Applicant/Debit/Account NO": "",
+    "Beneficiary Name": "",
+    "Beneficiary A/c ID": "",
+    "IFSC/BIC code": "",
+    "Remittance Amt in words": ""
+  }]
+}
+
+Global Rules
+- Return ONLY the JSON object; no prose, comments, or trailing commas.
+- If a value is not present in the content, set it to the exact string "Empty" (capital E, rest lowercase).
+- Do not invent, infer, calculate, or translate values. Copy text as it appears in the content (verbatim), except trim leading/trailing spaces and remove surrounding quotes.
+- Preserve original formatting for dates, currency symbols, casing, and punctuation found in the content.
+- Keep the exact key names and structure shown above. Do not add, remove, or rename keys.
+- header must be an array with exactly one object.
+- LineItem must be an array with at least one object. If only one transaction is present or unclear, return a single object with "Transaction serial no" = "1".
+- If multiple transactions are clearly present, create one LineItem object per transaction in reading order and number "Transaction serial no" as "1", "2", "3", ...
+- Perform all reasoning internally; do not output your reasoning.
+
+Field-matching hints (non-exhaustive; match by meaning, copy value verbatim)
+- Instrument Date: may appear as Instrument Date, Instr. Dt, Date of Instrument, Instrument Dt.
+- Instrument alpha/Serial No: Instrument No, Serial No, Alpha/Serial, Instrument ID.
+- Remittance Amount: Remittance Amount, Amount, Amt, Transfer Amount, Total Remittance.
+- Purpose Code: Purpose Code, RBI Purpose Code, Code (Purpose), Remittance Purpose.
+- Request Letter Date: Request Letter Date, Letter Date, Request Dt.
+- Payment Type: Payment Type, Mode, Transfer Type (e.g., NEFT, RTGS, SWIFT, TT, Wire).
+- Client Name: Client Name, Applicant Name, Remitter, Customer Name.
+- Applicant/Debit/Account NO: Applicant A/c No, Debit A/c No, Account Number, Applicant Account, Remitter A/c.
+- Beneficiary Name: Beneficiary, Receiver Name, Payee.
+- Beneficiary A/c ID: Beneficiary A/c No, Account No, IBAN, Account ID.
+- IFSC/BIC code: IFSC, SWIFT, BIC, BIC code, SWIFT/BIC.
+- Remittance Amt in words: Amount in words, In words, Remittance amount in words.
+
+Disambiguation rules
+- If multiple candidates for the same field exist, choose the first unambiguous match in reading order that is closest to the field label or section describing remittance/payment details.
+- If a field label is present but its value is blank or redacted, return "Empty".
+
+Validation checklist (apply before returning)
+- JSON parses successfully.
+- All required keys exist with string values.
+- Missing values are exactly "Empty".
+- header is length 1; LineItem has ≥1 objects with correct numbering.
+
+Example Input (for illustration)
+Instrument Date: 12-08-2025
+Instrument No: ABC12345
+Remittance Amount: INR 150,000
+Purpose Code: P1004
+Request Letter Date: 10-08-2025
+
+Payment Type: RTGS
+Client Name: Acme Pvt Ltd
+Applicant Account No: 1234567890
+Beneficiary Name: John Doe
+Beneficiary A/c No: 9988776655
+IFSC: HDFC0000123
+Amount in words: One lakh fifty thousand only
+
+Example Output
+{
+  "header": [{
+    "Instrument Date": "12-08-2025",
+    "Instrument alpha/Serial No": "ABC12345",
+    "Remittance Amount": "INR 150,000",
+    "Purpose Code": "P1004",
+    "Request Letter Date": "10-08-2025"
+  }],
+  "LineItem": [{
+    "Transaction serial no": "1",
+    "Payment Type": "RTGS",
+    "Client Name": "Acme Pvt Ltd",
+    "Applicant/Debit/Account NO": "1234567890",
+    "Beneficiary Name": "John Doe",
+    "Beneficiary A/c ID": "9988776655",
+    "IFSC/BIC code": "HDFC0000123",
+    "Remittance Amt in words": "One lakh fifty thousand only"
+  }]
+}
